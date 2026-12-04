@@ -5,13 +5,12 @@
 
   vars:
     repo_url: "https://github.com/SimpleVM/simplevm-services-demo-shiny.git"
-    repo_dest: "/srv/shiny-server/shiny_100_repo"
-    repo_version: "main"
+    repo_dest: "/srv/shiny-server/"
+    repo_version: "fix/deployment"
     app_port: 3838
     location_url: ""
     shiny_server_deb_url: "https://download3.rstudio.org/ubuntu-20.04/x86_64/shiny-server-1.5.23.1030-amd64.deb"
-    shiny_server_deb_path: "/tmp/shiny-server.deb"
-    location_url_from_cli: "{{ location_url | default('', true) | length > 0 and location_url != '/shiny_100' }}"
+    location_url_from_cli: "{{ location_url | default('', true) | length > 0 }}"
 
   tasks:
     - name: Remove existing repository directory
@@ -34,6 +33,7 @@
           - r-base
           - r-cran-shiny
           - jq
+          - xz-utils
         state: present
 
     - name: Fetch latest SimpleVM metadata
@@ -66,20 +66,19 @@
           or ensure /etc/simplevm/metadata.json contains a location_url field.
         success_msg: "location_url='{{ location_url }}'"
 
-    - name: Install gdebi-core
+    - name: Install Shiny Server
       ansible.builtin.apt:
-        name: gdebi-core
+        deb: "{{ shiny_server_deb_url }}"
         state: present
 
-    - name: Download Shiny Server
-      ansible.builtin.get_url:
-        url: "{{ shiny_server_deb_url }}"
-        dest: "{{ shiny_server_deb_path }}"
-
-    - name: Install Shiny Server
-      ansible.builtin.shell: "gdebi -n {{ shiny_server_deb_path }}"
-      args:
-        creates: /usr/bin/shiny-server
+    - name: Configure Shiny Server
+      ansible.builtin.template:
+        src: shiny-server.conf.j2
+        dest: /etc/shiny-server/shiny-server.conf
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Restart shiny-server
 
     - name: Create symbolic link for Shiny app
       ansible.builtin.file:
@@ -99,3 +98,9 @@
         owner: shiny
         group: shiny
         recurse: true
+
+  handlers:
+    - name: Restart shiny-server
+      ansible.builtin.systemd:
+        name: shiny-server
+        state: restarted
