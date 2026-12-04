@@ -4,7 +4,7 @@
 
 **Prerequisite**:
 
-- Ansible (`apt install ansible-core`).
+- Ansible (`sudo apt update && sudo apt install ansible-core`).
 
 
 To deploy the application to the local machine:
