@@ -5,7 +5,7 @@
 
   vars:
     repo_url: "https://github.com/SimpleVM/simplevm-services-demo-shiny.git"
-    repo_dest: "/srv/shiny-server/"
+    repo_dest: "/opt/simplevm-services-demo-shiny"
     repo_version: "fix/deployment"
     app_port: 3838
     location_url: ""
@@ -13,19 +13,6 @@
     location_url_from_cli: "{{ location_url | default('', true) | length > 0 }}"
 
   tasks:
-    - name: Remove existing repository directory
-      ansible.builtin.file:
-        path: "{{ repo_dest }}"
-        state: absent
-
-    - name: Pull repository into service directory
-      ansible.builtin.git:
-        repo: "{{ repo_url }}"
-        dest: "{{ repo_dest }}"
-        version: "{{ repo_version }}"
-        update: true
-        force: true
-
     - name: Install dependencies
       ansible.builtin.apt:
         update_cache: true
@@ -66,6 +53,19 @@
           or ensure /etc/simplevm/metadata.json contains a location_url field.
         success_msg: "location_url='{{ location_url }}'"
 
+    - name: Remove existing repository directory
+      ansible.builtin.file:
+        path: "{{ repo_dest }}"
+        state: absent
+
+    - name: Pull repository into service directory
+      ansible.builtin.git:
+        repo: "{{ repo_url }}"
+        dest: "{{ repo_dest }}"
+        version: "{{ repo_version }}"
+        update: true
+        force: true
+
     - name: Install Shiny Server
       ansible.builtin.apt:
         deb: "{{ shiny_server_deb_url }}"
@@ -94,7 +94,7 @@
 
     - name: Fix ownership for shiny user
       ansible.builtin.file:
-        path: /srv/shiny-server
+        path: "{{ repo_dest }}"
         owner: shiny
         group: shiny
         recurse: true
