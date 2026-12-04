@@ -1,20 +1,26 @@
 # Shiny Demo Deployment Example
 
-**QUICKSTART:**
+### QUICKSTART
 
-To deploy the application to the local machine for testing:
+**Prerequisite**:
+
+- Ansible (`apt install ansible-core`).
+
+
+To deploy the application to the local machine:
 ```
 ansible-playbook playbook.yaml -i inventory_localhost.ini
 ```
 
-To deploy to a remote VM, create an `inventory.ini` file specifying the target hosts and run:
+To deploy to a remote VM, copy the example inventory and fill in the host, port and user from the SSH command shown in SimpleVM:
 ```
+cp inventory.example.ini inventory.ini
 ansible-playbook playbook.yaml -i inventory.ini
 ```
 
 The app is served under a subpath. The playbook automatically reads the subpath from the SimpleVM metadata, if the metadata propagation is active (`location_url` in `/etc/simplevm/metadata.json`). If no subpath is available from the metadata, the playbook fails and you have to pass `location_url` via `-e`. Passing it via `-e` also overrides the metadata:
 ```
-ansible-playbook playbook.yaml -i inventory.ini -e "location_url=/shiny_42"
+ansible-playbook playbook.yaml -i inventory.ini -e "location_url=/shiny_300"
 ```
 
 ---
