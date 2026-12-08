@@ -17,6 +17,7 @@
       ansible.builtin.apt:
         update_cache: true
         name:
+          - git
           - r-base
           - r-cran-shiny
           - jq
