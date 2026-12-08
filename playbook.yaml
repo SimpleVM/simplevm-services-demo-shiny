@@ -21,6 +21,7 @@
           - r-cran-shiny
           - jq
           - xz-utils
+          - git
         state: present
 
     - name: Fetch latest SimpleVM metadata
