@@ -26,7 +26,7 @@
         state: present
 
     - name: Fetch latest SimpleVM metadata
-      ansible.builtin.shell: bash /etc/simplevm/utils/get_metadata.sh
+      ansible.builtin.command: bash /etc/simplevm/utils/get_metadata.sh
       changed_when: false
       failed_when: false
       when: not location_url_from_cli
